@@ -1,0 +1,150 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ты гей?</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            touch-action: manipulation;
+            overflow: hidden; /* Предотвращает прокрутку */
+        }
+        h1 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 0 10px;
+        }
+        #yesButton {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            transition: transform 0.2s;
+            margin: 10px;
+            touch-action: manipulation;
+        }
+        #noButton {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            position: absolute; /* Изменено на absolute для точного позиционирования */
+            transition: transform 0.1s;
+            margin: 10px;
+            touch-action: manipulation;
+        }
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.2em;
+            }
+            #yesButton, #noButton {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Ты гей?</h1>
+    <button id="yesButton">Да</button>
+    <button id="noButton">Нет</button>
+
+    <script>
+        const yesButton = document.getElementById('yesButton');
+        const noButton = document.getElementById('noButton');
+        let scale = 1;
+
+        // Создаём звуковые эффекты
+        const yesSound = new Audio('https://cdn.pixabay.com/audio/2022/03/10/audio_5b3b1f1d65.mp3'); // Звук для "Да"
+        const noSound = new Audio('https://cdn.pixabay.com/audio/2022/03/10/audio_3b3f7b1d65.mp3'); // Звук для "Нет"
+
+        // Функция для перемещения кнопки "Нет" внутри видимой области
+        function moveNoButton() {
+            const buttonWidth = noButton.offsetWidth;
+            const buttonHeight = noButton.offsetHeight;
+            const maxX = window.innerWidth - buttonWidth - 20; // Учитываем отступы
+            const maxY = window.innerHeight - buttonHeight - 20;
+            // Гарантируем, что кнопка остаётся в пределах экрана
+            const newX = Math.max(0, Math.min(Math.random() * maxX, maxX));
+            const newY = Math.max(0, Math.min(Math.random() * maxY, maxY));
+            noButton.style.transform = `translate(${newX}px, ${newY}px)`;
+
+            // Увеличиваем кнопку "Да"
+            scale += 0.2;
+            yesButton.style.transform = `scale(${scale})`;
+
+            // Проигрываем звук для "Нет"
+            noSound.play().catch(error => console.log('Ошибка воспроизведения звука "Нет":', error));
+        }
+
+        // Для десктопов: убегает при наведении
+        noButton.addEventListener('mouseover', moveNoButton);
+
+        // Для мобильных: убегает при касании
+        noButton.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        // Обработчик для кнопки "Да"
+        yesButton.addEventListener('click', () => {
+            yesSound.play().catch(error => console.log('Ошибка воспроизведения звука "Да":', error));
+            alert('Аа поганый лох ГЕЙ 😎');
+        });
+    </script>
+</body>
+</html>
